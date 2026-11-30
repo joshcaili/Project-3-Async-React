@@ -1,3 +1,4 @@
+import Catalog from './components/Catalog';
 import { useEffect, useState } from 'react';
 import MangaAdd from './components/MangaAdd';
 import MangaList from './components/MangaList';
@@ -83,6 +84,7 @@ function App() {
         <p className="logo">Mangalist</p>
       </header>
 
+      <Catalog />
       <main className="page-content">
         <aside className="profile">
           <div className="avatar" aria-hidden="true">MR</div>
