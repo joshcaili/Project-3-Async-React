@@ -16,6 +16,11 @@
   border: 1px solid #cbd5df;
 }
 
+.manga-add .manga-status {
+  display: block;
+  width: 100%;
+}
+
 .manga-add button {
   margin-top: 14px;
   padding: 8px 12px;
@@ -30,4 +35,10 @@
 .manga-add button:hover {
   background: white;
   color: #4d779a;
+}
+
+.manga-add .title-error {
+  margin: 6px 0 0;
+  color: #963a3a;
+  font-size: 12px;
 }

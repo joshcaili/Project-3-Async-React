@@ -1,16 +1,10 @@
-import { useState } from 'react';
 import MangaDelete from './MangaDelete';
+import MangaStatus from './MangaStatus';
 import '../css/MangaCard.css';
 
-function MangaCard({ manga, onDelete }) {
-  const [hovered, setHovered] = useState(false);
-
+function MangaCard({ manga, onStatusChange, onDelete }) {
   return (
-    <li
-      className="manga-card"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
+    <li className="manga-card">
       <div className="cover">
         {manga.image ? (
           <img src={manga.image} alt="" />
@@ -20,12 +14,14 @@ function MangaCard({ manga, onDelete }) {
       </div>
       <div className="manga-info">
         <h3>{manga.title}</h3>
-        <p>{manga.author}</p>
-        <p className="progress">Reading</p>
+        {manga.author && <p>{manga.author}</p>}
+        <MangaStatus
+          label={`Reading status for ${manga.title}`}
+          value={manga.status}
+          onChange={(status) => onStatusChange(manga.id, status)}
+        />
       </div>
-      {hovered && (
-        <MangaDelete id={manga.id} title={manga.title} onDelete={onDelete} />
-      )}
+      <MangaDelete id={manga.id} title={manga.title} onDelete={onDelete} />
     </li>
   );
 }

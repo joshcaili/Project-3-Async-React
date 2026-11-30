@@ -30,6 +30,11 @@
   padding: 8px;
 }
 
+.manga-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .manga-info h3 {
   margin: 4px 0 6px;
   font-size: 16px;
@@ -40,7 +45,7 @@
   font-size: 13px;
 }
 
-.manga-info .progress {
+.manga-info .manga-status {
+  padding: 4px;
   font-size: 12px;
-  font-weight: bold;
 }

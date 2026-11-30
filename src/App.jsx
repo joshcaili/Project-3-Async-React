@@ -1,42 +1,80 @@
 import { useEffect, useState } from 'react';
 import MangaAdd from './components/MangaAdd';
+import MangaList from './components/MangaList';
 import MangaSearch from './components/MangaSearch';
+import MangaStatus from './components/MangaStatus';
 import './css/App.css';
 
+const storageKey = 'mangalist.entries';
 const startingManga = [
   {
     id: 'naruto-placeholder',
     title: 'Naruto',
     author: 'Masashi Kishimoto',
     image: '/img/naruto.jpg',
+    status: 'Reading',
   },
 ];
 
+function loadManga() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved) && saved.every((item) =>
+      typeof item.id === 'string' &&
+      typeof item.title === 'string' &&
+      typeof item.author === 'string' &&
+      typeof item.status === 'string'
+    )) {
+      return saved;
+    }
+  } catch {
+    // Use the starter list if saved data is unreadable or storage is unavailable.
+  }
+  return startingManga;
+}
+
 function App() {
-  const [manga, setManga] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [manga, setManga] = useState(loadManga);
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
 
   useEffect(() => {
-    setTimeout(() => {
-      setManga(startingManga);
-      setLoading(false);
-    }, 1500);
-  }, []);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(manga));
+    } catch {
+      // The list can still be edited while this page is open.
+    }
+  }, [manga]);
 
-  const addManga = (title, author) => {
-    setManga([
-      ...manga,
-      {
-        id: crypto.randomUUID(),
-        title: title,
-        author: author,
-      },
-    ]);
+  const searchText = query.trim().toLowerCase();
+  const isFiltered = Boolean(searchText || statusFilter);
+  const visibleManga = manga.filter((item) => {
+    const matchesSearch =
+      item.title.toLowerCase().includes(searchText) ||
+      item.author.toLowerCase().includes(searchText);
+    const matchesStatus = !statusFilter || item.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+  const entryLabel = manga.length === 1 ? 'entry' : 'entries';
+  const count = isFiltered ? `${visibleManga.length} of ${manga.length}` : manga.length;
+
+  const addManga = (title, author, status) => {
+    const newManga = { id: crypto.randomUUID(), title, author, status };
+    setManga((current) => [...current, newManga]);
+  };
+
+  const changeMangaStatus = (id, status) => {
+    setManga((current) =>
+      current.map((item) => (item.id === id ? { ...item, status } : item))
+    );
   };
 
   const deleteManga = (id) => {
-    const updatedManga = manga.filter((item) => item.id !== id);
-    setManga(updatedManga);
+    setManga((current) => current.filter((item) => item.id !== id));
+    if (manga.length === 1) {
+      setQuery('');
+      setStatusFilter('');
+    }
   };
 
   return (
@@ -47,25 +85,34 @@ function App() {
 
       <main className="page-content">
         <aside className="profile">
-          <div className="avatar">MR</div>
+          <div className="avatar" aria-hidden="true">MR</div>
           <h1>Manga Reader</h1>
 
           <MangaAdd onAdd={addManga} />
         </aside>
 
-        <section className="list-area">
+        <section className="list-area" aria-labelledby="list-title">
           <div className="list-heading">
-            <div>
-              <p className="small-title">MANGA LIST</p>
-              <h2>Reading</h2>
-            </div>
-            {!loading && <p className="list-count">{manga.length} entries</p>}
+            <h2 id="list-title">My manga</h2>
+            <p className="list-count" role="status">{count} {entryLabel}</p>
           </div>
-          {loading ? (
-            <p role="status">Loading manga…</p>
-          ) : (
-            <MangaSearch manga={manga} onDelete={deleteManga} />
+          {manga.length > 0 && (
+            <div className="list-filters">
+              <MangaSearch query={query} onQueryChange={setQuery} />
+              <MangaStatus
+                label="Filter by reading status"
+                value={statusFilter}
+                onChange={setStatusFilter}
+                includeAll
+              />
+            </div>
           )}
+          <MangaList
+            manga={visibleManga}
+            isFiltered={isFiltered}
+            onStatusChange={changeMangaStatus}
+            onDelete={deleteManga}
+          />
         </section>
       </main>
     </div>

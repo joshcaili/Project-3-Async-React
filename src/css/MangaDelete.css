@@ -12,3 +12,16 @@
 .manga-delete:hover {
   color: #b86565;
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .manga-delete {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .manga-card:hover .manga-delete,
+  .manga-card:focus-within .manga-delete {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
