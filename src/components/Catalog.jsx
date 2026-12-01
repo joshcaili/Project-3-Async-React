@@ -6,6 +6,7 @@ export default function Catalog() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
     loadManga();
@@ -32,9 +33,22 @@ export default function Catalog() {
   if (error) return <p role="alert">{error} <button onClick={loadManga}>Retry</button></p>;
   if (data.length === 0) return <p role="status">No titles were returned.</p>;
 
+  const term = query.trim().toLowerCase();
+  const matches = data.filter(item => item.title.toLowerCase().includes(term));
+
   return (
-    <ul aria-label="Manga from MyAnimeList">
-      {data.map(item => <li key={item.mal_id}>{item.title}</li>)}
-    </ul>
+    <>
+      <label>
+        Filter catalog by title
+        <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
+      </label>
+      <p role="status">{matches.length} of {data.length} titles</p>
+      {matches.length === 0 && <p>No matches. Try another title.</p>}
+      <ul aria-label="Manga from MyAnimeList">
+        {matches.map(item => (
+          <li key={item.mal_id}>{item.title} by {item.authors?.map(author => author.name).join(' · ') || 'Author unknown'}</li>
+        ))}
+      </ul>
+    </>
   );
 }
