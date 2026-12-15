@@ -64,6 +64,29 @@ function App() {
     setManga((current) => [...current, newManga]);
   };
 
+  const saveBook = (item) => {
+    const id = 'mal:' + item.mal_id;
+
+    const authorNames = [];
+    if (item.authors) {
+      for (const author of item.authors) {
+        authorNames.push(author.name);
+      }
+    }
+    const author = authorNames.join(' · ');
+    const newBook = { id, title: item.title, author, status: 'Plan to read' };
+
+    setManga((current) => {
+      for (const savedBook of current) {
+        if (savedBook.id === id) {
+          return current;
+        }
+      }
+
+      return [...current, newBook];
+    });
+  };
+
   const changeMangaStatus = (id, status) => {
     setManga((current) =>
       current.map((item) => (item.id === id ? { ...item, status } : item))
@@ -84,7 +107,7 @@ function App() {
         <p className="logo">Mangalist</p>
       </header>
 
-      <Catalog />
+      <Catalog saved={manga} onSave={saveBook} />
       <main className="page-content">
         <aside className="profile">
           <div className="avatar" aria-hidden="true">MR</div>

@@ -1,13 +1,25 @@
 import { useState } from 'react';
 import useCatalog from '../hooks/useCatalog';
 
-export default function Catalog() {
+export default function Catalog({ saved, onSave }) {
   const { data, loading, error, loadManga } = useCatalog();
   const [query, setQuery] = useState('');
 
   if (loading) return <p role="status">Loading manga...</p>;
   if (error) return <p role="alert">{error} <button onClick={loadManga}>Retry</button></p>;
   if (data.length === 0) return <p role="status">No titles were returned.</p>;
+
+  function isSaved(item) {
+    const id = 'mal:' + item.mal_id;
+
+    for (const savedBook of saved) {
+      if (savedBook.id === id) {
+        return true;
+      }
+    }
+
+    return false;
+  }
 
   const term = query.trim().toLowerCase();
   const matches = data.filter(item => item.title.toLowerCase().includes(term));
@@ -22,7 +34,11 @@ export default function Catalog() {
       {matches.length === 0 && <p>No matches. Try another title.</p>}
       <ul aria-label="Manga from MyAnimeList">
         {matches.map(item => (
-          <li key={item.mal_id}>{item.title} by {item.authors?.map(author => author.name).join(' · ') || 'Author unknown'}</li>
+          <li key={item.mal_id}>{item.title} by {item.authors?.map(author => author.name).join(' · ') || 'Author unknown'}
+            {isSaved(item)
+              ? ' · In my list'
+              : <button type="button" onClick={() => onSave(item)}>Plan to read</button>}
+          </li>
         ))}
       </ul>
     </>
