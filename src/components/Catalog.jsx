@@ -8,7 +8,7 @@ export default function Catalog({ saved, onSave }) {
 
   if (loading) return <p role="status"><span className="catalog-spinner" aria-hidden="true" /> Loading manga...</p>;
   if (error) return <p role="alert">{error} <button onClick={loadManga}>Retry</button></p>;
-  if (data.length === 0) return <p role="status">No titles were returned.</p>;
+  if (data.length === 0) return <p role="status">No titles were returned. <button type="button" onClick={loadManga}>Reload</button></p>;
 
   function isSaved(item) {
     const id = 'mal:' + item.mal_id;
@@ -31,7 +31,7 @@ export default function Catalog({ saved, onSave }) {
         Filter catalog by title
         <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
       </label>
-      <p role="status">{matches.length} of {data.length} titles</p>
+      <p role="status">{matches.length} of {data.length} {data.length === 1 ? 'title' : 'titles'}</p>
       {matches.length === 0 && <p>No matches. Try another title.</p>}
       <ul aria-label="Manga from MyAnimeList">
         {matches.map(item => (
