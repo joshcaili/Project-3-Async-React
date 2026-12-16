@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import '../css/Catalog.css';
 import useCatalog from '../hooks/useCatalog';
 
 export default function Catalog({ saved, onSave }) {
   const { data, loading, error, loadManga } = useCatalog();
   const [query, setQuery] = useState('');
 
-  if (loading) return <p role="status">Loading manga...</p>;
+  if (loading) return <p role="status"><span className="catalog-spinner" aria-hidden="true" /> Loading manga...</p>;
   if (error) return <p role="alert">{error} <button onClick={loadManga}>Retry</button></p>;
   if (data.length === 0) return <p role="status">No titles were returned.</p>;
 
