@@ -35,7 +35,7 @@ export default function Catalog({ saved, onSave }) {
       {matches.length === 0 && <p>No matches. Try another title.</p>}
       <ul aria-label="Manga from MyAnimeList">
         {matches.map(item => (
-          <li key={item.mal_id}>{item.title} by {item.authors?.map(author => author.name).join(' · ') || 'Author unknown'}
+          <li key={item.mal_id}>{item.title} by {(item.authors || []).map(author => author.name).join(' · ') || 'Author unknown'}
             {isSaved(item)
               ? ' · In my list'
               : <button type="button" onClick={() => onSave(item)}>Plan to read</button>}
