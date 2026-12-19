@@ -1,3 +1,5 @@
+import useCatalog from './hooks/useCatalog';
+import { getCover, matchCatalog } from './catalog';
 import Catalog from './components/Catalog';
 import { useEffect, useState } from 'react';
 import MangaAdd from './components/MangaAdd';
@@ -35,6 +37,7 @@ function loadManga() {
 }
 
 function App() {
+  const catalog = useCatalog();
   const [manga, setManga] = useState(loadManga);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -49,7 +52,14 @@ function App() {
 
   const searchText = query.trim().toLowerCase();
   const isFiltered = Boolean(searchText || statusFilter);
-  const visibleManga = manga.filter((item) => {
+  // Match older saves and Quick Add titles without rewriting stored entries.
+  const displayManga = manga.map(book => {
+    const match = matchCatalog(book, catalog.data);
+    if (!match) return book;
+    return { ...book, mal_id: match.mal_id, image: getCover(match) || book.image };
+  });
+
+  const visibleManga = displayManga.filter((item) => {
     const matchesSearch =
       item.title.toLowerCase().includes(searchText) ||
       item.author.toLowerCase().includes(searchText);
@@ -74,11 +84,18 @@ function App() {
       }
     }
     const author = authorNames.join(' · ');
-    const newBook = { id, title: item.title, author, status: 'Plan to read' };
+    const newBook = {
+      id,
+      mal_id: item.mal_id,
+      title: item.title,
+      author,
+      status: 'Plan to read',
+      image: getCover(item)
+    };
 
     setManga((current) => {
       for (const savedBook of current) {
-        if (savedBook.id === id) {
+        if (savedBook.id === id || savedBook.mal_id === item.mal_id) {
           return current;
         }
       }
@@ -107,7 +124,7 @@ function App() {
         <p className="logo">Mangalist</p>
       </header>
 
-      <Catalog saved={manga} onSave={saveBook} />
+      <Catalog catalog={catalog} saved={displayManga} onSave={saveBook} />
       <main className="page-content">
         <aside className="profile">
           <div className="avatar" aria-hidden="true">MR</div>

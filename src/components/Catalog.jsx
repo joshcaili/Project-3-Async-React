@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import '../css/Catalog.css';
-import useCatalog from '../hooks/useCatalog';
+import { getCover } from '../catalog';
 
-export default function Catalog({ saved, onSave }) {
-  const { data, loading, error, loadManga } = useCatalog();
+export default function Catalog({ catalog, saved, onSave }) {
+  const { data, loading, error, loadManga } = catalog;
   const [query, setQuery] = useState('');
 
   if (loading || error || data.length === 0) {
@@ -24,16 +24,11 @@ export default function Catalog({ saved, onSave }) {
     );
   }
 
-  function getCover(item) {
-    if (!item.images || !item.images.jpg) return '';
-    return item.images.jpg.image_url;
-  }
-
   function isSaved(item) {
     const id = 'mal:' + item.mal_id;
 
     for (const savedBook of saved) {
-      if (savedBook.id === id) {
+      if (savedBook.id === id || savedBook.mal_id === item.mal_id) {
         return true;
       }
     }
