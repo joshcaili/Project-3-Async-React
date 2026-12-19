@@ -10,6 +10,11 @@ export default function Catalog({ saved, onSave }) {
   if (error) return <p role="alert">{error} <button onClick={loadManga}>Retry</button></p>;
   if (data.length === 0) return <p role="status">No titles were returned. <button type="button" onClick={loadManga}>Reload</button></p>;
 
+  function getCover(item) {
+    if (!item.images || !item.images.jpg) return '';
+    return item.images.jpg.image_url;
+  }
+
   function isSaved(item) {
     const id = 'mal:' + item.mal_id;
 
@@ -26,22 +31,34 @@ export default function Catalog({ saved, onSave }) {
   const matches = data.filter(item => item.title.toLowerCase().includes(term));
 
   return (
-    <>
-      <label>
-        Filter catalog by title
-        <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
-      </label>
-      <p role="status">{matches.length} of {data.length} {data.length === 1 ? 'title' : 'titles'}</p>
+    <section className="catalog">
+      <div className="catalog-filter">
+        <label>
+          Filter catalog by title
+          <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
+        </label>
+        <p role="status">{matches.length} of {data.length} {data.length === 1 ? 'title' : 'titles'}</p>
+      </div>
       {matches.length === 0 && <p>No matches. Try another title.</p>}
       <ul aria-label="Manga from MyAnimeList">
         {matches.map(item => (
-          <li key={item.mal_id}>{item.title} by {(item.authors || []).map(author => author.name).join(' · ') || 'Author unknown'}
+          <li key={item.mal_id}>
+            <div className="catalog-cover" aria-hidden="true">
+              {item.title}
+              {getCover(item) && (
+                <img src={getCover(item)} alt="" onError={event => { event.target.hidden = true; }} />
+              )}
+            </div>
+            <div>
+              <strong>{item.title}</strong>
+              <p>{(item.authors || []).map(author => author.name).join(' · ') || 'Author unknown'}</p>
+            </div>
             {isSaved(item)
-              ? ' · In my list'
+              ? <span>In my list</span>
               : <button type="button" onClick={() => onSave(item)}>Plan to read</button>}
           </li>
         ))}
       </ul>
-    </>
+    </section>
   );
 }
